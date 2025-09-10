@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Theme & Services Demo — Fixed</title>
+  <style>
+    /* ======= Root palette (tweak as needed) ======= */
+    :root{
+      --bg: rgba(8,16,12,0.88);
+      --surface: rgba(255,255,255,0.85);
+      --surface-strong: rgba(255,255,255,0.92);
+      --border: rgba(0,0,0,0.10);
+      --text: #0B1B14;
+      --text-subtle: #1f3a2c;
+      --muted: rgba(255,255,255,0.7);
+      --accent: #23a36d;            /* moss/emerald accent */
+      --accent-2: #17694a;          /* deeper green */
+      --accent-3: #9fe1c0;          /* light mint */
+      --danger: #cf4656;
+
+      /* Scrollbar colors derived from theme */
+      --scroll-track: rgba(255,255,255,0.4);
+      --scroll-thumb: rgba(35,163,109,0.9);
+      --scroll-thumb-hover: rgba(23,105,74,0.95);
+
+      /* Card sizing */
+      --card-w: 320px;
+      --card-h: 280px;
+      --radius: 16px;
+      --shadow: 0 6px 20px rgba(0,0,0,0.18);
+    }
+
+    /* ======= Global ======= */
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body{
+      margin:0;
+      color: var(--text);
+      font: 15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+      background:
+        /* 4K emerald/moss background (use RAW GitHub URL, not /blob/) */
+        url("https://github.com/xhemmings/ui_theme_demo/raw/main/4k_background_emerald_moss.png")
+        center/cover no-repeat fixed;
+      /* readable overlay */
+      background-color:#0a1712;
+    }
+
+    /* subtle glass overlay for readability */
+    .overlay {
+      position: fixed; inset: 0;
+      backdrop-filter: blur(2px) saturate(1.1);
+      background: radial-gradient(1200px 600px at 65% -10%, rgba(255,255,255,0.08), transparent 60%),
+                  linear-gradient(to bottom, rgba(10,23,18,0.35), rgba(10,23,18,0.65));
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ======= Top Nav (fixed) ======= */
+    .topnav{
+      position: sticky; top:0; z-index: 10;
+      backdrop-filter: blur(8px);
+      background: linear-gradient(to bottom, rgba(255,255,255,0.30), rgba(255,255,255,0.15));
+      border-bottom: 1px solid rgba(255,255,255,0.35);
+    }
+    .topnav .bar{
+      max-width: 1200px; margin: 0 auto;
+      display:flex; align-items:center; justify-content:space-between;
+      gap: 12px; padding: 10px 16px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px; font-weight:700;
+      letter-spacing: 0.3px;
+    }
+    .brand .dot{
+      width: 14px; height:14px; border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, #9fe1c0, #23a36d 45%, #17694a 85%);
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.6), 0 2px 8px rgba(0,0,0,0.25);
+    }
+    .navlinks{
+      display:flex; flex-wrap:wrap; gap: 14px;
+    }
+    .navlinks a{
+      text-decoration:none; padding:7px 10px; border-radius: 999px;
+      color: var(--text); background: rgba(255,255,255,0.65);
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+    .navlinks a:hover{ background: var(--surface); }
+    .nav-cta{
+      display:flex; gap:8px; align-items:center;
+    }
+    .btn{
+      border: 1px solid rgba(0,0,0,0.1);
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 10px; padding: 8px 12px;
+      font-weight: 600;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      cursor: pointer;
+    }
+    .btn--accent{
+      background: var(--accent); color: white;
+      border-color: rgba(0,0,0,0.12);
+    }
+    .btn--accent:hover{ filter: brightness(0.95); }
+
+    /* Space below sticky nav */
+    .spacer{ height: 10px; }
+
+    /* ======= Page Container ======= */
+    main{
+      position: relative; z-index:1;
+      max-width:1200px; margin: 12px auto 80px auto;
+      background: rgba(255,255,255,0.52);
+      border: 1px solid rgba(0,0,0,0.08);
+      border-radius: 18px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.18);
+      padding: 18px;
+    }
+
+    section{ margin: 24px 0; }
+    .section-head{
+      display:flex; align-items:center; justify-content:space-between; gap: 12px;
+      margin-bottom: 12px;
+    }
+    .section-head h2{
+      margin:0; font-size: 20px; letter-spacing:0.2px;
+      display:flex; align-items:center; gap:10px;
+    }
+    .controls{ display:flex; align-items:center; gap:10px; flex-wrap: wrap; }
+
+    /* ======= Search (Theme Gallery) ======= */
+    .searchbox{
+      display:flex; align-items:center; gap:8px; padding:8px 10px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border); border-radius: 12px;
+      min-width: 280px;
+    }
+    .searchbox input{
+      border:0; outline:0; background: transparent; width: 220px;
+      font-size: 14px; color: var(--text);
+    }
+
+    /* ======= Gradient Toggle Pill (default OFF) ======= */
+    .toggle{
+      --w: 56px; --h: 30px;
+      display:inline-flex; align-items:center; gap:10px; user-select:none;
+      font-weight:600; color: var(--text-subtle);
+    }
+    .toggle input{ display:none; }
+    .toggle .track{
+      width: var(--w); height: var(--h); border-radius: var(--h);
+      background: rgba(0,0,0,0.12);
+      border: 1px solid rgba(0,0,0,0.08);
+      position: relative; transition: background 160ms ease;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.08);
+    }
+    .toggle .thumb{
+      position:absolute; top:3px; left:3px;
+      width: calc(var(--h) - 6px); height: calc(var(--h) - 6px); border-radius: 50%;
+      background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      transition: left 160ms ease;
+    }
+    .toggle input:checked + .track{ background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
+    .toggle input:checked + .track .thumb{ left: calc(var(--w) - var(--h) + 3px); }
+
+    /* ======= Horizontal tracks with visible custom scrollbars ======= */
+    .track{
+      display:grid; grid-auto-flow: column; grid-auto-columns: var(--card-w);
+      gap: 14px; overflow-x: auto; overflow-y: hidden; padding-bottom: 10px;
+      scroll-snap-type: x mandatory;
+      /* Don't hide scrollbars; style them */
+      scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+      background: rgba(255,255,255,0.6);
+      border: 1px solid rgba(0,0,0,0.08);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .track::-webkit-scrollbar{ height: 10px; }
+    .track::-webkit-scrollbar-track{ background: var(--scroll-track); border-radius: 999px; }
+    .track::-webkit-scrollbar-thumb{
+      background: var(--scroll-thumb); border-radius: 999px;
+      border: 2px solid var(--scroll-track);
+    }
+    .track::-webkit-scrollbar-thumb:hover{ background: var(--scroll-thumb-hover); }
+    .snap{ scroll-snap-align: start; }
+
+    /* ======= Cards ======= */
+    .card{
+      width: var(--card-w); height: var(--card-h);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display:flex; flex-direction:column;
+    }
+    .hero{
+      height: 130px; background: #f3f5f4;
+      display:flex; align-items:center; justify-content:center;
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+    .hero img{ width:100%; height:100%; object-fit: cover; display:block; }
+    .hero .ph{
+      width: 100%; height:100%;
+      background: linear-gradient(135deg, #e8f5ef, #d9efe7);
+    }
+    .body{ padding: 12px; display:flex; flex-direction:column; gap: 8px; flex:1; }
+    .title{ font-weight:700; }
+    .meta{ font-size: 12px; color: var(--text-subtle); }
+    .row{ display:flex; gap:8px; margin-top:auto; }
+    .chip{
+      font-size: 12px; padding: 6px 10px; border-radius: 999px;
+      border: 1px solid rgba(0,0,0,0.08); background: rgba(255,255,255,0.9);
+      white-space: nowrap;
+    }
+
+    .card .actions{
+      display:flex; gap:8px; padding: 10px; border-top: 1px solid rgba(0,0,0,0.06);
+      background: rgba(255,255,255,0.55);
+    }
+    .btn--ghost{
+      background: rgba(255,255,255,0.75); border: 1px solid rgba(0,0,0,0.10);
+    }
+    .btn--ghost:hover{ background: white; }
+
+    /* ======= Theme card specifics ======= */
+    .theme-card .swatch{
+      display:flex; gap:8px; flex-wrap:wrap;
+    }
+    .sw{ width: 18px; height: 18px; border-radius:6px; border:1px solid rgba(0,0,0,0.06); }
+
+    /* ======= “Gradients ON” enhancements (toggled) ======= */
+    body.gradients-on .card .hero .ph{
+      background: linear-gradient(135deg, #c1f0db, #89dfbb 45%, #52c996);
+    }
+    body.gradients-on .btn--accent{
+      background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    }
+    body.gradients-on .chip{
+      background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.75));
+    }
+
+    /* ======= Section notes ======= */
+    .desc{
+      font-size: 13px; color: var(--text-subtle);
+      background: rgba(255,255,255,0.6);
+      border: 1px solid rgba(0,0,0,0.06);
+      padding: 10px 12px; border-radius: 10px;
+    }
+
+    /* ======= Responsive tweaks ======= */
+    @media (max-width: 640px){
+      :root{ --card-w: 82vw; }
+      .navlinks{ display:none; }     /* collapse link row */
+      .searchbox{ min-width: unset; width: 100%; }
+      .controls{ width:100%; }
+      .topnav .bar{ padding: 10px 12px; }
+      main{ margin: 8px auto 60px auto; padding: 12px; }
+    }
+  </style>
+</head>
+<body class="">
+  <div class="overlay" aria-hidden="true"></div>
+
+  <!-- ======= Top Navigation (fixed) ======= -->
+  <nav class="topnav">
+    <div class="bar">
+      <div class="brand">
+        <span class="dot" aria-hidden="true"></span>
+        <span>UI Theme Demo</span>
+      </div>
+      <div class="navlinks">
+        <a href="#themes">Themes</a>
+        <a href="#popular">Popular Services</a>
+        <a href="#services">Service Gallery</a>
+        <a href="#post">Post a Task</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#blog">Blog</a>
+        <a href="#docs">Docs</a>
+        <a href="#support">Support</a>
+        <a href="#account">Account</a>
+      </div>
+      <div class="nav-cta">
+        <button class="btn">Sign in</button>
+        <button class="btn btn--accent">Get Started</button>
+      </div>
+    </div>
+  </nav>
+  <div class="spacer"></div>
+
+  <main>
+    <!-- ======= THEME GALLERY ======= -->
+    <section id="themes">
+      <div class="section-head">
+        <h2>Theme Gallery</h2>
+        <div class="controls">
+          <!-- searchbar restored -->
+          <label class="searchbox" aria-label="Search themes">
+            🔎
+            <input id="themeSearch" type="search" placeholder="Search themes…" />
+          </label>
+
+          <!-- gradient pill restored (default OFF) -->
+          <label class="toggle" for="gToggle">
+            <input id="gToggle" type="checkbox" aria-pressed="false" />
+            <span class="track"><span class="thumb"></span></span>
+            <span>Gradients</span>
+          </label>
+        </div>
+      </div>
+      <div class="desc">Scroll horizontally. Custom scrollbars are visible by design. Use the pill to toggle gradients.</div>
+
+      <div class="track" id="themeTrack" aria-label="Theme Gallery">
+        <!-- 8 theme cards with data-name for search -->
+        <article class="card theme-card snap" data-name="Emerald Moss">
+          <div class="hero"><div class="ph"></div></div>
+          <div class="body">
+            <div class="title">Emerald Moss</div>
+            <div class="meta">Deep greens, clean surfaces</div>
+            <div class="swatch">
+              <span class="sw" style="background:#0B1B14"></span>
+              <span class="sw" style="background:#17694a"></span>
+              <span class="sw" style="background:#23a36d"></span>
+              <span class="sw" style="background:#9fe1c0"></span>
+              <span class="sw" style="background:#ffffff"></span>
+              <span class="sw" style="background:#e7f4ee"></span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn--ghost">Preview</button>
+            <button class="btn btn--accent">Apply</button>
+          </div>
+        </article>
+
+        <article class="card theme-card snap" data-name="Forest Night">
+          <div class="hero"><div class="ph"></div></div>
+          <div class="body">
+            <div class="title">Forest Night</div>
+            <div class="meta">Muted, high contrast UI</div>
+            <div class="swatch">
+              <span class="sw" style="background:#09120e"></span>
+              <span class="sw" style="background:#123523"></span>
+              <span class="sw" style="background:#1f6d4c"></span>
+              <span class="sw" style="background:#8fd7b9"></span>
+              <span class="sw" style="background:#ffffff"></span>
+              <span class="sw" style="background:#e5f2ec"></span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn--ghost">Preview</button>
+            <button class="btn btn--accent">Apply</button>
+          </div>
+        </article>
+
+        <article class="card theme-card snap" data-name="Mint Breeze">
+          <div class="hero"><div class="ph"></div></div>
+          <div class="body">
+            <div class="title">Mint Breeze</div>
+            <div class="meta">Light airy greens</div>
+            <div class="swatch">
+              <span class="sw" style="background:#f6fffb"></span>
+              <span class="sw" style="background:#e3fbf1"></span>
+              <span class="sw" style="background:#bff2dc"></span>
+              <span class="sw" style="background:#7bdfb6"></span>
+              <span class="sw" style="background:#2b9b6d"></span>
+              <span class="sw" style="background:#15533a"></span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn--ghost">Preview</button>
+            <button class="btn btn--accent">Apply</button>
+          </div>
+        </article>
+
+        <article class="card theme-card snap" data-name="Moss Stone">
+          <div class="hero"><div class="ph"></div></div>
+          <div class="body">
+            <div class="title">Moss Stone</div>
+            <div class="meta">Greens with neutral grays</div>
+            <div class="swatch">
+              <span class="sw" style="background:#1b3b2d"></span>
+              <span class="sw" style="background:#2c5a44"></span>
+              <span class="sw" style="background:#3f8c66"></span>
+              <span class="sw" style="background:#dfe7e2"></span>
+              <span class="sw" style="background:#f8fbfa"></span>
+              <span class="sw" style="background:#cbd3ce"></span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn--ghost">Preview</button>
+            <button class="btn btn--accent">Apply</button>
+          </div>
+        </article>
+
+        <article class="card theme-card snap" data-name="Neon Leaf">
+          <div class="hero"><div class="ph"></div></div>
+          <div class="body">
+            <div class="title">Neon Leaf</div>
+            <div class="meta">High energy, readable buttons</div>
+            <div class="swatch">
+              <span class="sw" style="background:#eaff00"></span>
+              <span class="sw" style="background:#c7ff4a"></span>
+              <span class="sw" style="background:#1a2b1f"></span>
+              <span class="sw" style="background:#2e4b3a"></span>
+              <span class="sw" style="background:#ffffff"></span>
+              <span class="sw" style="background:#d5f7e8"></span>
+            </div>
+          </div>
+          <div class="actions">
+            <!-- keep neon readable: NOT black buttons -->
+            <button class="btn btn--ghost">Preview</button>
+            <button class="btn btn--accent">Apply</button>
+          </div>
+        </article>
+
+        <article class="card theme-card snap" data-name="Cedar Grove">
+          <div class="hero"><div class="ph"></div></div>
+          <div class="body">
+            <div class="title">Cedar Grove</div>
+            <div class="meta">Organic & warm</div>
+            <div class="swatch">
+              <span class="sw" style="background:#1b3a2b"></span>
+              <span class="sw" style="background:#315c47"></span>
+              <span class="sw" style="background:#6d977f"></span>
+              <span class="sw" style="background:#f2ede5"></span>
+              <span class="sw" style="background:#d3c6b8"></span>
+              <span class="sw" style="background:#b2987f"></span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn--ghost">Preview</button>
+            <button class="btn btn--accent">Apply</button>
+          </div>
+        </article>
+
+        <article class="card theme-card snap" data-name="Sea Foam">
+          <div class="hero"><div class="ph"></div></div>
+          <div class="body">
+            <div class="title">Sea Foam</div>
+            <div class="meta">Blue-green hybrid</div>
+            <div class="swatch">
+              <span class="sw" style="background:#0f2d2c"></span>
+              <span class="sw" style="background:#1e5a56"></span>
+              <span class="sw" style="background:#2f8e87"></span>
+              <span class="sw" style="background:#9be2db"></span>
+              <span class="sw" style="background:#e9fbfa"></span>
+              <span class="sw" style="background:#ffffff"></span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn--ghost">Preview</button>
+            <button class="btn btn--accent">Apply</button>
+          </div>
+        </article>
+
+        <article class="card theme-card snap" data-name="Lime Quartz">
+          <div class="hero"><div class="ph"></div></div>
+          <div class="body">
+            <div class="title">Lime Quartz</div>
+            <div class="meta">Sharp accents, quiet base</div>
+            <div class="swatch">
+              <span class="sw" style="background:#0b1411"></span>
+              <span class="sw" style="background:#24352e"></span>
+              <span class="sw" style="background:#36a65f"></span>
+              <span class="sw" style="background:#c0ffd7"></span>
+              <span class="sw" style="background:#f2fff8"></span>
+              <span class="sw" style="background:#ddeee6"></span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn--ghost">Preview</button>
+            <button class="btn btn--accent">Apply</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======= POPULAR SERVICES (≥6 cards, with hero placeholders) ======= -->
+    <section id="popular">
+      <div class="section-head">
+        <h2>Popular Services</h2>
+        <div class="controls">
+          <!-- extra space if needed -->
+        </div>
+      </div>
+      <div class="desc">At least six cards, no “See more” button. Horizontal scroll with snap.</div>
+
+      <div class="track" aria-label="Popular Services">
+        <!-- 6+ cards -->
+        <!-- Use inline SVG data URIs as dummy hero images -->
+        <!-- helper: data-uri placeholder -->
+        <!-- Card 1 -->
+        <article class="card snap">
+          <div class="hero">
+            <img alt="" src="data:image/svg+xml;utf8,
+            <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 300'>
+              <defs>
+                <linearGradient id='g' x1='0' x2='1'>
+                  <stop offset='0' stop-color='%23c1f0db'/><stop offset='1' stop-color='%237bdfb6'/>
+                </linearGradient>
+              </defs>
+              <rect width='640' height='300' fill='url(%23g)'/>
+              <text x='50%' y='52%' text-anchor='middle' fill='%2317533a' font-size='40' font-family='Arial'>Hero</text>
+            </svg>"/>
+          </div>
+          <div class="body">
+            <div class="title">Logo Design</div>
+            <div class="meta">24h delivery · 1 concept</div>
+            <div class="row">
+              <span class="chip">$49</span>
+              <span class="chip">Branding</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn--ghost">Details</button>
+            <button class="btn btn--accent">Hire</button>
+          </div>
+        </article>
+
+        <!-- 2 -->
+        <article class="card snap">
+          <div class="hero">
+            <img alt="" src="data:image/svg+xml;utf8,
+            <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 300'>
+              <rect width='640' height='300' fill='%23e7f4ee'/>
+              <text x='50%' y='52%' text-anchor='middle' fill='%231a2b1f' font-size='40' font-family='Arial'>Hero</text>
+            </svg>"/>
+          </div>
+          <div class="body">
+            <div class="title">Landing Page</div>
+            <div class="meta">Webflow / React</div>
+            <div class="row">
+              <span class="chip">$299</span>
+              <span class="chip">Web</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn--ghost">Details</button>
+            <button class="btn btn--accent">Hire</button>
+          </div>
+        </article>
+
+        <!-- 3 -->
+        <article class="card snap">
+          <div class="hero">
+            <img alt="" src="data:image/svg+xml;utf8,
+            <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 300'>
+              <rect width='640' height='300' fill='%23d9efe7'/>
+              <text x='50%' y='52%' text-anchor='middle' fill='%23125323' font-size='40' font-family='Arial'>Hero</text>
+            </svg>"/>
+          </div>
+          <div class="body">
+            <div class="title">SEO Audit</div>
+            <div class="meta">Technical + Content</div>
+            <div class="row">
+              <span class="chip">$149</span>
+              <span class="chip">Marketing</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn--ghost">Details</button>
+            <button class="btn btn--accent">Hire</button>
+          </div>
+        </article>
+
+        <!-- 4 -->
+        <article class="card snap">
+          <div class="hero"><div class="ph"></div></div>
+          <div class="body">
+            <div class="title">App Wireframes</div>
+            <div class="meta">iOS/Android</div>
+            <div class="row">
+              <span class="chip">$399</span>
+              <span class="chip">Product</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn--ghost">Details</button>
+            <button class="btn btn--accent">Hire</button>
+          </div>
+        </article>
+
+        <!-- 5 -->
+        <article class="card snap">
+          <div class="hero"><div class="ph"></div></div>
+          <div class="body">
+            <div class="title">Brand Guidelines</div>
+            <div class="meta">Logo, color, type</div>
+            <div class="row">
+              <span class="chip">$249</span>
+              <span class="chip">Branding</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn--ghost">Details</button>
+            <button class="btn btn--accent">Hire</button>
+          </div>
+        </article>
+
+        <!-- 6 -->
+        <article class="card snap">
+          <div class="hero"><div class="ph"></div></div>
+          <div class="body">
+            <div class="title">Product Photos</div>
+            <div class="meta">Retouching incl.</div>
+            <div class="row">
+              <span class="chip">$99</span>
+              <span class="chip">Content</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn--ghost">Details</button>
+            <button class="btn btn--accent">Hire</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======= SERVICE GALLERY (≥6 cards) ======= -->
+    <section id="services">
+      <div class="section-head">
+        <h2>Service Gallery</h2>
+        <div class="controls"></div>
+      </div>
+      <div class="desc">Six cards minimum. Horizontal scroll, snap aligned, custom scrollbar visible.</div>
+
+      <div class="track" aria-label="Service Gallery">
+        <!-- 1 -->
+        <article class="card snap">
+          <div class="hero"><div class="ph"></div></div>
+          <div class="body">
+            <div class="title">Full-stack Dev</div>
+            <div class="meta">Node · Postgres · React</div>
+            <div class="row">
+              <span class="chip">From $30/hr</span>
+              <span class="chip">Tech</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn--ghost">Details</button>
+            <button class="btn btn--accent">Hire</button>
+          </div>
+        </article>
+
+        <!-- 2 -->
+        <article class="card snap">
+          <div class="hero"><div class="ph"></div></div>
+          <div class="body">
+            <div class="title">UX Research</div>
+            <div class="meta">Interviews & Tests</div>
+            <div class="row">
+              <span class="chip">$499 pkg</span>
+              <span class="chip">UX</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn--ghost">Details</button>
+            <button class="btn btn--accent">Hire</button>
+          </div>
+        </article>
+
+        <!-- 3 -->
+        <article class="card snap">
+          <div class="hero"><div class="ph"></div></div>
+          <div class="body">
+            <div class="title">Data Dashboards</div>
+            <div class="meta">Power BI · DAX</div>
+            <div class="row">
+              <span class="chip">$899</span>
+              <span class="chip">Analytics</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn--ghost">Details</button>
+            <button class="btn btn--accent">Hire</button>
+          </div>
+        </article>
+
+        <!-- 4 -->
+        <article class="card snap">
+          <div class="hero"><div class="ph"></div></div>
+          <div class="body">
+            <div class="title">Content Writing</div>
+            <div class="meta">Long-form · SEO</div>
+            <div class="row">
+              <span class="chip">$0.12/word</span>
+              <span class="chip">Content</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn--ghost">Details</button>
+            <button class="btn btn--accent">Hire</button>
+          </div>
+        </article>
+
+        <!-- 5 -->
+        <article class="card snap">
+          <div class="hero"><div class="ph"></div></div>
+          <div class="body">
+            <div class="title">Video Editing</div>
+            <div class="meta">Shorts & Reels</div>
+            <div class="row">
+              <span class="chip">$79/video</span>
+              <span class="chip">Media</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn--ghost">Details</button>
+            <button class="btn btn--accent">Hire</button>
+          </div>
+        </article>
+
+        <!-- 6 -->
+        <article class="card snap">
+          <div class="hero"><div class="ph"></div></div>
+          <div class="body">
+            <div class="title">QA & Testing</div>
+            <div class="meta">Manual + Automated</div>
+            <div class="row">
+              <span class="chip">$25/hr</span>
+              <span class="chip">Quality</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn--ghost">Details</button>
+            <button class="btn btn--accent">Hire</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======= POST A TASK (restored) ======= -->
+    <section id="post">
+      <div class="section-head">
+        <h2>Post a Task</h2>
+        <div class="controls"></div>
+      </div>
+      <div class="desc">Restored block. Horizontal scroller, visible scrollbars, 6 quick templates.</div>
+
+      <div class="track" aria-label="Post a Task">
+        <!-- 1 -->
+        <article class="card snap">
+          <div class="hero"><div class="ph"></div></div>
+          <div class="body">
+            <div class="title">Fix CSS Bug</div>
+            <div class="meta">Front-end · Today</div>
+            <div class="row">
+              <span class="chip">1–2 hrs</span>
+              <span class="chip">Urgent</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn">Post Task</button>
+          </div>
+        </article>
+
+        <!-- 2 -->
+        <article class="card snap">
+          <div class="hero"><div class="ph"></div></div>
+          <div class="body">
+            <div class="title">Migrate DB</div>
+            <div class="meta">Postgres · Weekend</div>
+            <div class="row">
+              <span class="chip">4–6 hrs</span>
+              <span class="chip">Scoped</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn">Post Task</button>
+          </div>
+        </article>
+
+        <!-- 3 -->
+        <article class="card snap">
+          <div class="hero"><div class="ph"></div></div>
+          <div class="body">
+            <div class="title">Design Audit</div>
+            <div class="meta">UI/UX · Figma</div>
+            <div class="row">
+              <span class="chip">Fixed fee</span>
+              <span class="chip">Review</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn">Post Task</button>
+          </div>
+        </article>
+
+        <!-- 4 -->
+        <article class="card snap">
+          <div class="hero"><div class="ph"></div></div>
+          <div class="body">
+            <div class="title">Integrate Payments</div>
+            <div class="meta">Stripe · Sandbox</div>
+            <div class="row">
+              <span class="chip">Milestone</span>
+              <span class="chip">API</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn">Post Task</button>
+          </div>
+        </article>
+
+        <!-- 5 -->
+        <article class="card snap">
+          <div class="hero"><div class="ph"></div></div>
+          <div class="body">
+            <div class="title">Analytics Setup</div>
+            <div class="meta">GA4 · Events</div>
+            <div class="row">
+              <span class="chip">1 day</span>
+              <span class="chip">Tracking</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn">Post Task</button>
+          </div>
+        </article>
+
+        <!-- 6 -->
+        <article class="card snap">
+          <div class="hero"><div class="ph"></div></div>
+          <div class="body">
+            <div class="title">Copy Polish</div>
+            <div class="meta">Product Page</div>
+            <div class="row">
+              <span class="chip">Quick</span>
+              <span class="chip">Content</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn">Post Task</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- dead anchors for nav -->
+    <section id="pricing"><div class="section-head"><h2>Pricing</h2></div><div class="desc">Placeholder.</div></section>
+    <section id="blog"><div class="section-head"><h2>Blog</h2></div><div class="desc">Placeholder.</div></section>
+    <section id="docs"><div class="section-head"><h2>Docs</h2></div><div class="desc">Placeholder.</div></section>
+    <section id="support"><div class="section-head"><h2>Support</h2></div><div class="desc">Placeholder.</div></section>
+    <section id="account"><div class="section-head"><h2>Account</h2></div><div class="desc">Placeholder.</div></section>
+  </main>
+
+  <script>
+    // ===== Gradients toggle (default OFF) =====
+    const gToggle = document.getElementById('gToggle');
+    const bodyEl = document.body;
+    gToggle.addEventListener('change', () => {
+      if (gToggle.checked){
+        bodyEl.classList.add('gradients-on');
+        gToggle.setAttribute('aria-pressed','true');
+      } else {
+        bodyEl.classList.remove('gradients-on');
+        gToggle.setAttribute('aria-pressed','false');
+      }
+    });
+
+    // ===== Theme search filter =====
+    const search = document.getElementById('themeSearch');
+    const themeCards = Array.from(document.querySelectorAll('.theme-card'));
+    search.addEventListener('input', (e)=>{
+      const q = e.target.value.trim().toLowerCase();
+      themeCards.forEach(card=>{
+        const name = (card.getAttribute('data-name')||'').toLowerCase();
+        card.style.display = !q || name.includes(q) ? '' : 'none';
+      });
+    });
+
+    // ===== Keyboard left/right scroll for tracks =====
+    const tracks = document.querySelectorAll('.track');
+    tracks.forEach(track=>{
+      track.tabIndex = 0; // focusable
+      track.addEventListener('keydown', (e)=>{
+        if (e.key === 'ArrowRight'){ track.scrollBy({left: 320, behavior:'smooth'}); }
+        if (e.key === 'ArrowLeft'){ track.scrollBy({left: -320, behavior:'smooth'}); }
+      });
+    });
+  </script>
+</body>
+</html>
